@@ -22,6 +22,11 @@ automatically; no manual resource entry is required. Remove a legacy manual
 resource after the first successful restart if upgrading from 0.8.22 or
 earlier.
 
+After that restart, fully reload every open HA frontend once: force-close and
+reopen the mobile app, or hard-refresh a browser tab. If an Android client still
+shows `Custom element doesn't exist`, clear only the Home Assistant app cache
+(not its storage/data) and reopen it. Do not restore the legacy manual resource.
+
 The Wi-Fi password is used only to render the in-memory QR and is not stored.
 Normal runtime is local and does not require a development PC or cloud service.
 
