@@ -13,8 +13,13 @@ from homeassistant.components import websocket_api
 from homeassistant.components.frontend import add_extra_js_url, async_register_built_in_panel
 from homeassistant.components import network
 from homeassistant.components.http import StaticPathConfig
+from homeassistant.components.lovelace.const import (
+    CONF_RESOURCE_TYPE_WS,
+    DOMAIN as LOVELACE_DOMAIN,
+    MODE_STORAGE,
+)
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import Platform
+from homeassistant.const import CONF_ID, CONF_TYPE, CONF_URL, Platform
 from homeassistant.core import HomeAssistant, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -54,6 +59,7 @@ from .const import (
     DEFAULT_WOW_PORT,
     DOMAIN,
     FALLBACK_NATIVE_WAKE_GRACE_SECONDS,
+    FRONTEND_CARD_PATH,
     FRONTEND_CARD_URL,
     FRONTEND_URL_PATH,
     MAINTENANCE_NATIVE_WAKE_GRACE_SECONDS,
@@ -195,12 +201,58 @@ ARM_PAIRING_SCHEMA = vol.Schema(
 )
 
 
+async def _async_ensure_frontend_resource(hass: HomeAssistant) -> None:
+    """Persist the card module so every HA client loads it.
+
+    ``add_extra_js_url`` remains as an early bootstrap path, but the Android
+    Companion App can retain a frontend session which never consumes that
+    registry. A storage-mode Lovelace resource is fetched by every dashboard
+    client and is therefore the cross-client source of truth.
+    """
+    lovelace_data = hass.data.get(LOVELACE_DOMAIN)
+    if lovelace_data is None or lovelace_data.resource_mode != MODE_STORAGE:
+        LOGGER.warning(
+            "Cannot persist the Local Doorbell dashboard module because "
+            "Lovelace resources are not in storage mode"
+        )
+        return
+
+    resources = lovelace_data.resources
+    # Loading is lazy on several supported HA releases. async_get_info() is the
+    # public, guarded way to load before inspecting or mutating the collection.
+    await resources.async_get_info()
+    owned_resources = [
+        item
+        for item in resources.async_items()
+        if str(item.get(CONF_URL, "")).split("?", 1)[0] == FRONTEND_CARD_PATH
+    ]
+
+    desired = {CONF_RESOURCE_TYPE_WS: "module", CONF_URL: FRONTEND_CARD_URL}
+    if not owned_resources:
+        await resources.async_create_item(desired)
+        return
+
+    primary = owned_resources[0]
+    if (
+        primary.get(CONF_URL) != FRONTEND_CARD_URL
+        or primary.get(CONF_TYPE) != "module"
+    ):
+        await resources.async_update_item(primary[CONF_ID], desired)
+
+    # Earlier manual setup instructions could leave multiple entries for this
+    # integration. They all point at the integration-owned path, so retain one
+    # current module and remove only its redundant siblings.
+    for duplicate in owned_resources[1:]:
+        await resources.async_delete_item(duplicate[CONF_ID])
+
+
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     frontend_path = Path(__file__).parent / "frontend"
     await hass.http.async_register_static_paths(
         [StaticPathConfig(FRONTEND_URL_PATH, str(frontend_path), False)]
     )
     add_extra_js_url(hass, FRONTEND_CARD_URL)
+    await _async_ensure_frontend_resource(hass)
     async_register_built_in_panel(
         hass,
         "local-doorbell-pairing-card",

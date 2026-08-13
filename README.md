@@ -18,14 +18,13 @@ telemetry, native video/audio, talkback and bounded recovery controls.
    test.
 
 The integration registers its versioned dashboard module and pairing panel
-automatically; no manual resource entry is required. Remove a legacy manual
-resource after the first successful restart if upgrading from 0.8.22 or
-earlier.
+automatically. It creates or updates one integration-owned Lovelace module
+resource so desktop browsers and the Companion App load the cards consistently;
+older and redundant entries for that same module path are normalized
+automatically. No manual resource entry is required.
 
-After that restart, fully reload every open HA frontend once: force-close and
-reopen the mobile app, or hard-refresh a browser tab. If an Android client still
-shows `Custom element doesn't exist`, clear only the Home Assistant app cache
-(not its storage/data) and reopen it. Do not restore the legacy manual resource.
+After the restart, fully reload each open HA frontend once: force-close and
+reopen the mobile app, or hard-refresh a browser tab.
 
 The Wi-Fi password is used only to render the in-memory QR and is not stored.
 Normal runtime is local and does not require a development PC or cloud service.
