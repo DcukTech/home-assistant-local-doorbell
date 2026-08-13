@@ -1,0 +1,41 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Local Doorbell",
+        "description": "Home Assistant selected its current LAN address. Check it before pairing; the address can be changed later from Reconfigure.",
+        "data": {
+          "registration_host": "Home Assistant LAN address",
+          "gdxp_port": "Registration HTTPS port"
+        },
+        "data_description": {
+          "registration_host": "An IPv4 address or LAN DNS name reachable by the doorbell. Do not include https:// or a port.",
+          "gdxp_port": "The default 9443 avoids Home Assistant and router web ports."
+        }
+      },
+      "dhcp_confirm": {
+        "title": "Local Doorbell discovered",
+        "description": "A compatible doorbell was discovered at {device_ip}. Set up the HA-owned registration, wake and media services?"
+      },
+      "reconfigure": {
+        "title": "Change Home Assistant LAN address",
+        "description": "Update the HA origin used by pairing and recovery QR codes. If the doorbell cannot reach its previous HA address, put it in pairing mode and scan a newly generated QR code after this change.",
+        "data": {
+          "registration_host": "Home Assistant LAN address",
+          "gdxp_port": "Registration HTTPS port"
+        },
+        "data_description": {
+          "registration_host": "An IPv4 address or LAN DNS name reachable by the doorbell. Do not include https:// or a port.",
+          "gdxp_port": "The default 9443 avoids Home Assistant and router web ports."
+        }
+      }
+    },
+    "error": {
+      "invalid_registration_host": "Enter a LAN IPv4 address or DNS name without a scheme, port, or path."
+    },
+    "abort": {
+      "already_configured": "Local Doorbell is already configured.",
+      "not_supported": "The discovered device is not a supported Local Doorbell."
+    }
+  }
+}

@@ -1,0 +1,313 @@
+start_stream:
+  name: Start stream
+  description: Wake the doorbell and start the local video/audio stream path.
+  fields:
+    hold_seconds:
+      name: Hold seconds
+      description: Maximum native maintenance hold and viewer runtime.
+      required: false
+      default: 180
+      selector:
+        number:
+          min: 1
+          max: 180
+          mode: box
+    auto_stop_seconds:
+      name: Auto-stop seconds
+      description: Seconds before the gateway sends stream/session teardown.
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 900
+          mode: box
+
+stop_stream:
+  name: Stop stream
+  description: Stop the local viewer and release stream/session triggers.
+
+wake:
+  name: Wake
+  description: Send a native HA-owned Wi-Fi wake, falling back to the migration control API when no device is connected to HA.
+
+set_wow_target:
+  name: Set WOW target
+  description: Set only the WOW/tcp_xor_servers target IP for next-hop A/B testing.
+  fields:
+    ip:
+      name: IP address
+      description: Off-subnet lab VIP or local restore target.
+      required: true
+      selector:
+        text:
+
+set_server_endpoint:
+  name: Set HA server endpoint
+  description: Validate and persist the complete HA registration origin, then refresh every device runtime endpoint from HA.
+  fields:
+    origin:
+      name: HTTPS origin
+      description: Complete HA registration origin. Defaults to this integration's derived HA origin.
+      required: false
+      example: https://192.168.1.1:9443
+      selector:
+        text:
+
+restore_local_wow:
+  name: Restore local WOW
+  description: Restore the WOW/tcp_xor_servers target to the normal local target IP.
+
+talk_test_tone:
+  name: Talk test tone
+  description: Run or stop the bounded native AMR-WB speaker test.
+  fields:
+    enabled:
+      name: Enabled
+      description: Turn the test tone on or off.
+      required: true
+      default: true
+      selector:
+        boolean:
+
+start_talk:
+  name: Start talk
+  description: Start native AMR-WB talk with a bounded wake allowance and hard live-audio timeout.
+  fields:
+    timeout_seconds:
+      name: Timeout seconds
+      description: Maximum live talk duration.
+      required: false
+      default: 30
+      selector:
+        number:
+          min: 1
+          max: 30
+          mode: box
+
+stop_talk:
+  name: Stop talk
+  description: Stop native talk audio and tear down its stream session immediately.
+
+recycle_stream:
+  name: Recycle media producer
+  description: Replace the HA-managed go2rtc producer identity without waking or stopping the device session.
+
+set_motion:
+  name: Set motion
+  description: Enable or disable the device motion/PIR property.
+  fields:
+    enabled:
+      name: Enabled
+      description: Turn motion/PIR events on or off.
+      required: true
+      default: true
+      selector:
+        boolean:
+
+set_pir_limit:
+  name: Set PIR limiter
+  description: Set the device's stock PIR event limiter as one atomic update.
+  fields:
+    check_second:
+      name: Check window
+      description: Seconds in the PIR event-counting window.
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 3600
+          mode: box
+          unit_of_measurement: s
+    check_count:
+      name: Event count
+      description: PIR events allowed in the check window before sleep limiting starts.
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 100
+          mode: box
+    sleep_second:
+      name: Sleep interval
+      description: Seconds to suppress further PIR promotion after the limit is reached.
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 3600
+          mode: box
+          unit_of_measurement: s
+
+restore_pir_limit_defaults:
+  name: Restore PIR limiter defaults
+  description: Restore the observed vendor values of 120 seconds, 10 events, and 120 seconds.
+
+push_properties:
+  name: Push a raw device property (diagnostic)
+  description: Send one opcode-131092 category/value pair straight to the device's native command channel. Escape hatch for fields with no dedicated service yet (e.g. the combined PIR category). Native-only -- fails if no command connection is open, never falls back to the PC control API.
+  fields:
+    category:
+      name: Category
+      description: Property category name, e.g. "PIR", "motion_enable", "ring_volume".
+      required: true
+      selector:
+        text:
+    value:
+      name: Value
+      description: Integer value for the category.
+      required: true
+      selector:
+        number:
+          min: -2147483648
+          max: 2147483647
+          mode: box
+
+start_native_session:
+  name: Start bounded maintenance window
+  description: Wake the device and arm its native bounded maintenance hold (opcodes 131096 and 131106) without opening the media stream.
+  fields:
+    hold_seconds:
+      name: Hold seconds
+      description: Maximum native session duration before auto-release.
+      required: false
+      default: 180
+      selector:
+        number:
+          min: 1
+          max: 180
+          mode: box
+
+stop_native_session:
+  name: Stop native session
+  description: Send the native session-stop opcode (131101) over the HA-owned command channel.
+
+start_maintenance_ssh:
+  name: Start maintenance SSH
+  description: Wake the device, arm its native bounded session, and open one key-only SSH window for this SoC wake.
+  fields:
+    duration_seconds:
+      name: Duration
+      description: Maximum SSH listener lifetime. The device independently enforces this ceiling.
+      required: false
+      default: 180
+      selector:
+        number:
+          min: 1
+          max: 180
+          mode: box
+          unit_of_measurement: s
+
+stop_maintenance_ssh:
+  name: Stop maintenance SSH
+  description: Close the device SSH listener, then release the native maintenance session.
+
+enable_relay:
+  name: Enable relay
+  description: Send the local-viewer relay-enable opcode (131091), optionally pointing video/audio/speak ports at a specific local endpoint.
+  fields:
+    ip:
+      name: IP address
+      description: Local endpoint to receive the relayed RTP streams. Defaults to whatever the device already has configured.
+      required: false
+      selector:
+        text:
+    video_port:
+      name: Video port
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 65535
+          mode: box
+    audio_port:
+      name: Audio port
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 65535
+          mode: box
+    speak_port:
+      name: Speak port
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 65535
+          mode: box
+
+push_ota:
+  name: Push OTA
+  description: Arm a bounded native maintenance hold, then push an OTA opcode. Use either an external URL or a hash-pinned artifact from /config/local_doorbell/firmware served through a single-use HTTPS URL.
+  fields:
+    url:
+      name: Firmware URL
+      description: Complete external URL the device should download. Mutually exclusive with local firmware filename.
+      required: false
+      selector:
+        text:
+    path:
+      name: Local firmware filename
+      description: Filename below /config/local_doorbell/firmware. Mutually exclusive with firmware URL.
+      required: false
+      selector:
+        text:
+    sha256:
+      name: SHA-256
+      description: Required expected SHA-256 when a local filename is used.
+      required: false
+      selector:
+        text:
+    url_ttl_seconds:
+      name: One-shot URL lifetime
+      description: Maximum time the HA-hosted URL remains claimable.
+      required: false
+      default: 300
+      selector:
+        number:
+          min: 30
+          max: 900
+          mode: box
+          unit_of_measurement: s
+    firmware_ver:
+      name: Firmware version
+      required: false
+      default: "9.9.9"
+      selector:
+        text:
+    mcu_ver:
+      name: MCU version
+      required: false
+      default: "1.1.2"
+      selector:
+        text:
+    hold_seconds:
+      name: Hold seconds
+      description: Native maintenance hold duration while the OTA is in progress.
+      required: false
+      default: 180
+      selector:
+        number:
+          min: 1
+          max: 180
+          mode: box
+
+arm_pairing:
+  name: Arm QR pairing
+  description: Create one short-lived, single-use registration token. The token is returned only in the action response and must be used as the QR key.
+  fields:
+    ttl_seconds:
+      name: Lifetime
+      description: Maximum time the registration claim remains available.
+      required: false
+      default: 900
+      selector:
+        number:
+          min: 30
+          max: 900
+          mode: box
+          unit_of_measurement: s
+
+disarm_pairing:
+  name: Disarm QR pairing
+  description: Cancel any unclaimed QR registration token immediately.

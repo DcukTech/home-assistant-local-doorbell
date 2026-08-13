@@ -1,0 +1,30 @@
+{
+  "codeowners": [
+    "@DcukTech"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "dhcp",
+    "frontend",
+    "go2rtc",
+    "http",
+    "network",
+    "stream"
+  ],
+  "dhcp": [
+    {
+      "macaddress": "10B550*"
+    }
+  ],
+  "documentation": "https://github.com/DcukTech/home-assistant-local-doorbell#readme",
+  "domain": "local_doorbell",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/DcukTech/home-assistant-local-doorbell/issues",
+  "name": "Local Doorbell",
+  "requirements": [
+    "segno==1.6.6"
+  ],
+  "single_config_entry": true,
+  "version": "0.8.23"
+}
