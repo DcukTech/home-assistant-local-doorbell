@@ -13,6 +13,9 @@ telemetry, native video/audio, talkback and bounded recovery controls.
 4. Open the administrator-only **Doorbell pairing** sidebar panel, enter Wi-Fi
    details, generate the short-lived QR, and scan it from the doorbell's pairing
    mode.
+5. Create or rename the call-card dashboard **Doorbell**, add the **M500
+   Doorbell Call Card** from the card picker, then perform one ring/PIR and call
+   test.
 
 The integration registers its versioned dashboard module and pairing panel
 automatically; no manual resource entry is required. Remove a legacy manual
