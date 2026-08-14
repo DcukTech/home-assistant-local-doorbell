@@ -13,15 +13,15 @@ telemetry, native video/audio, talkback and bounded recovery controls.
 4. Open the administrator-only **Doorbell pairing** sidebar panel, enter Wi-Fi
    details, generate the short-lived QR, and scan it from the doorbell's pairing
    mode.
-5. Create or rename the call-card dashboard **Doorbell**, add the **M500
-   Doorbell Call Card** from the card picker, then perform one ring/PIR and call
-   test.
+5. Create or rename the camera dashboard **Doorbell**, add only the **Local
+   Doorbell Call** card from the card picker, then perform one ring/PIR and call
+   test. Keep QR enrollment in the separate pairing panel.
 
-The integration registers its versioned dashboard module and pairing panel
-automatically. It creates or updates one integration-owned Lovelace module
-resource so desktop browsers and the Companion App load the cards consistently;
-older and redundant entries for that same module path are normalized
-automatically. No manual resource entry is required.
+The integration registers its versioned dashboard module and dedicated pairing
+panel automatically. It creates or updates one integration-owned Lovelace
+module resource so desktop browsers and the Companion App load both surfaces
+consistently; older and redundant entries for that same module path are
+normalized automatically. No manual resource entry is required.
 
 After the restart, fully reload each open HA frontend once: force-close and
 reopen the mobile app, or hard-refresh a browser tab.

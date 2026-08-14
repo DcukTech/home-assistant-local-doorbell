@@ -87,6 +87,20 @@ class CallCardWebRTCTest(unittest.TestCase):
         self.assertIn("this._doorbellPreviewLastCheckedUrl", self.source)
         self.assertIn("this._clearDoorbellPreviewTimers()", self.source)
 
+    def test_pairing_panel_wraps_the_reusable_pairing_card(self) -> None:
+        self.assertIn(
+            "class LocalDoorbellPairingPanel extends HTMLElement", self.source
+        )
+        self.assertIn(
+            'customElements.get("ha-panel-local-doorbell-pairing-card")',
+            self.source,
+        )
+        self.assertIn(
+            "<local-doorbell-pairing-card></local-doorbell-pairing-card>",
+            self.source,
+        )
+        self.assertIn("this._card.hass = hass", self.source)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -65,6 +65,10 @@ class InitImportTests(unittest.TestCase):
         self.assertIn(f'const CARD_VERSION = "{manifest["version"]}";', card_source)
         self.assertIn('customElements.get("local-doorbell-call-card")', card_source)
         self.assertIn('customElements.get("local-doorbell-pairing-card")', card_source)
+        self.assertIn(
+            'customElements.get("ha-panel-local-doorbell-pairing-card")',
+            card_source,
+        )
         self.assertIn("lovelace", manifest["dependencies"])
 
 

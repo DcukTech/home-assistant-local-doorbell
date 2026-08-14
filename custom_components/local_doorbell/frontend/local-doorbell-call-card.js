@@ -1,4 +1,4 @@
-const CARD_VERSION = "0.8.24";
+const CARD_VERSION = "0.8.25";
 const MAX_TALK_HOLD_MS = 25000;
 const SESSION_TIMEOUT_MS = 30000;
 const WEBRTC_CONNECT_TIMEOUT_MS = 8000;
@@ -1235,6 +1235,74 @@ class LocalDoorbellPairingCard extends HTMLElement {
 
 if (!customElements.get("local-doorbell-pairing-card")) {
   customElements.define("local-doorbell-pairing-card", LocalDoorbellPairingCard);
+}
+
+class LocalDoorbellPairingPanel extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this._hass = null;
+    this._card = null;
+  }
+
+  connectedCallback() {
+    this._render();
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    this._render();
+    this._card.hass = hass;
+  }
+
+  set narrow(value) {
+    this.toggleAttribute("narrow", Boolean(value));
+  }
+
+  set route(value) {
+    this._route = value;
+  }
+
+  set panel(value) {
+    this._panel = value;
+  }
+
+  _render() {
+    if (this._card) {
+      return;
+    }
+    this.shadowRoot.innerHTML = `
+      <style>
+        :host {
+          display: block;
+          min-height: 100%;
+          box-sizing: border-box;
+          background: var(--primary-background-color);
+        }
+        main {
+          box-sizing: border-box;
+          width: min(100%, 760px);
+          margin: 0 auto;
+          padding: 24px 16px;
+        }
+        :host([narrow]) main { padding: 12px 8px; }
+      </style>
+      <main><local-doorbell-pairing-card></local-doorbell-pairing-card></main>`;
+    this._card = this.shadowRoot.querySelector("local-doorbell-pairing-card");
+    this._card.setConfig({ title: "Pair Doorbell", ttl_seconds: 900 });
+    if (this._hass) {
+      this._card.hass = this._hass;
+    }
+  }
+}
+
+// Built-in HA panels are resolved as `ha-panel-${component_name}`. Keep the
+// Lovelace card reusable, but expose the matching full-page panel separately.
+if (!customElements.get("ha-panel-local-doorbell-pairing-card")) {
+  customElements.define(
+    "ha-panel-local-doorbell-pairing-card",
+    LocalDoorbellPairingPanel,
+  );
 }
 if (!window.customCards.some((card) => card.type === "local-doorbell-pairing-card")) {
   window.customCards.push({
