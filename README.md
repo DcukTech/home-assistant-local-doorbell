@@ -42,6 +42,11 @@ foreground deep link. Keep the `/local-doorbell` link free of query parameters.
 Do not background cold-start it with `command_webview`, which can suppress sound
 and race frontend loading.
 
+Before the audible push, the example sends `command_volume_level` for
+`alarm_stream` at 50%. Android applies that setting to the phone's global alarm
+volume. Answer or Hang Up clears the tag-scoped `doorbell` notification on all
+registered Companion App targets when no explicit phone is configured.
+
 The Wi-Fi password is used only to render the in-memory QR and is not stored.
 Normal runtime is local and does not require a development PC or cloud service.
 

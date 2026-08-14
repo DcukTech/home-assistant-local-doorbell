@@ -80,6 +80,11 @@ class CallCardWebRTCTest(unittest.TestCase):
         self.assertIn("notification_service: null", self.source)
         self.assertIn("notification_tag: \"doorbell\"", self.source)
         self.assertIn("this._hass.services?.notify", self.source)
+        self.assertIn(
+            "configuredService ? [configuredService] : mobileServices",
+            self.source,
+        )
+        self.assertIn("services.forEach((service) =>", self.source)
         self.assertNotIn("mobile_app_robs_new_phone", self.source)
 
     def test_preview_retry_state_is_reusable(self) -> None:

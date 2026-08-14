@@ -1,7 +1,7 @@
 # Local Doorbell Home Assistant integration
 
 This directory is the source of the local-push M500 integration. The current
-release is `0.8.26`; installation and verified archive hashes are documented in
+release is `0.8.27`; installation and verified archive hashes are documented in
 `../../INSTALL.md`.
 
 ## Runtime contract

@@ -26,6 +26,17 @@ automation:
         entity_id: binary_sensor.local_doorbell_recent_ring
         to: "on"
     action:
+      # alarm_stream uses the phone's global alarm volume. Set it to a bounded
+      # call volume before posting the audible notification.
+      - service: notify.mobile_app_your_phone
+        continue_on_error: true
+        data:
+          message: command_volume_level
+          data:
+            media_stream: alarm_stream
+            command: 50
+      - delay:
+          milliseconds: 500
       - service: camera.snapshot
         target:
           entity_id: camera.local_doorbell_camera

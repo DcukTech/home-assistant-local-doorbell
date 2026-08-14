@@ -1,4 +1,4 @@
-const CARD_VERSION = "0.8.26";
+const CARD_VERSION = "0.8.27";
 const MAX_TALK_HOLD_MS = 25000;
 const SESSION_TIMEOUT_MS = 30000;
 const WEBRTC_CONNECT_TIMEOUT_MS = 8000;
@@ -189,23 +189,29 @@ class LocalDoorbellCallCard extends HTMLElement {
     const mobileServices = Object.keys(this._hass.services?.notify || {}).filter(
       (service) => service.startsWith("mobile_app_"),
     );
-    const service =
-      configuredService || (mobileServices.length === 1 ? mobileServices[0] : null);
-    if (!service) {
+    // When the panel has no explicit phone configured, fan the tag-scoped
+    // clear out to every Companion App target. A clear_notification command
+    // can only remove the matching `doorbell` tag, so this is safe on homes
+    // with old phones or multiple household phones and avoids silently doing
+    // nothing merely because more than one mobile_app service exists.
+    const services = configuredService ? [configuredService] : mobileServices;
+    if (!services.length) {
       return;
     }
-    const serviceName = service.startsWith("notify.")
-      ? service.slice("notify.".length)
-      : service;
-    if (!serviceName) {
-      return;
-    }
-    this._hass
-      .callService("notify", serviceName, {
-        message: "clear_notification",
-        data: { tag: this._config.notification_tag },
-      })
-      .catch(() => {});
+    services.forEach((service) => {
+      const serviceName = service.startsWith("notify.")
+        ? service.slice("notify.".length)
+        : service;
+      if (!serviceName) {
+        return;
+      }
+      this._hass
+        .callService("notify", serviceName, {
+          message: "clear_notification",
+          data: { tag: this._config.notification_tag },
+        })
+        .catch(() => {});
+    });
   }
 
   _clearDoorbellAlertStopTimers() {
