@@ -59,11 +59,17 @@ class InitImportTests(unittest.TestCase):
         self.assertIn("await resources.async_update_item(primary[CONF_ID], desired)", init_source)
         self.assertIn("await resources.async_delete_item(duplicate[CONF_ID])", init_source)
         self.assertIn("async_register_built_in_panel(", init_source)
+        self.assertIn('require_admin=False', init_source)
+        self.assertIn('frontend_url_path="local-doorbell"', init_source)
         self.assertIn('require_admin=True', init_source)
         self.assertIn('frontend_url_path="local-doorbell-pairing"', init_source)
         self.assertIn(f'FRONTEND_CARD_VERSION = "{manifest["version"]}"', const_source)
         self.assertIn(f'const CARD_VERSION = "{manifest["version"]}";', card_source)
         self.assertIn('customElements.get("local-doorbell-call-card")', card_source)
+        self.assertIn(
+            'customElements.get("ha-panel-local-doorbell-call-card")',
+            card_source,
+        )
         self.assertIn('customElements.get("local-doorbell-pairing-card")', card_source)
         self.assertIn(
             'customElements.get("ha-panel-local-doorbell-pairing-card")',

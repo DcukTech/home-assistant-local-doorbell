@@ -1,4 +1,4 @@
-const CARD_VERSION = "0.8.25";
+const CARD_VERSION = "0.8.26";
 const MAX_TALK_HOLD_MS = 25000;
 const SESSION_TIMEOUT_MS = 30000;
 const WEBRTC_CONNECT_TIMEOUT_MS = 8000;
@@ -1030,6 +1030,109 @@ if (!window.customCards.some((card) => card.type === "local-doorbell-call-card")
 }
 
 console.info(`Local Doorbell Call Card ${CARD_VERSION}`);
+
+class LocalDoorbellCallPanel extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this._hass = null;
+    this._card = null;
+    this._configured = false;
+  }
+
+  connectedCallback() {
+    this._render();
+    this._configureCard();
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    this._render();
+    this._configureCard();
+    if (this._configured) {
+      this._card.hass = hass;
+    }
+  }
+
+  set narrow(value) {
+    this.toggleAttribute("narrow", Boolean(value));
+  }
+
+  set route(value) {
+    this._route = value;
+  }
+
+  set panel(value) {
+    this._panel = value;
+  }
+
+  _findEntity(defaultId, domain, requiredFragments) {
+    const states = this._hass?.states || {};
+    if (states[defaultId]) {
+      return defaultId;
+    }
+    return (
+      Object.keys(states).find(
+        (entityId) =>
+          entityId.startsWith(`${domain}.`) &&
+          requiredFragments.every((fragment) => entityId.includes(fragment)),
+      ) || defaultId
+    );
+  }
+
+  _configureCard() {
+    if (!this._card || !this._hass || this._configured) {
+      return;
+    }
+    this._card.setConfig({
+      title: "Front Door",
+      camera_entity: this._findEntity(
+        "camera.local_doorbell_camera",
+        "camera",
+        ["local_doorbell"],
+      ),
+      stream_entity: this._findEntity(
+        "sensor.local_doorbell_stream_viewer",
+        "sensor",
+        ["local_doorbell", "stream"],
+      ),
+      gate_entity: this._findEntity("cover.gate_1", "cover", ["gate"]),
+    });
+    this._configured = true;
+    this._card.hass = this._hass;
+  }
+
+  _render() {
+    if (this._card) {
+      return;
+    }
+    this.shadowRoot.innerHTML = `
+      <style>
+        :host {
+          display: block;
+          min-height: 100%;
+          box-sizing: border-box;
+          background: var(--primary-background-color);
+        }
+        main {
+          box-sizing: border-box;
+          width: min(100%, 760px);
+          margin: 0 auto;
+          padding: 24px 16px;
+        }
+        :host([narrow]) main { padding: 12px 8px; }
+      </style>
+      <main><local-doorbell-call-card></local-doorbell-call-card></main>`;
+    this._card = this.shadowRoot.querySelector("local-doorbell-call-card");
+  }
+}
+
+if (!customElements.get("ha-panel-local-doorbell-call-card")) {
+  customElements.define(
+    "ha-panel-local-doorbell-call-card",
+    LocalDoorbellCallPanel,
+  );
+}
 
 class LocalDoorbellPairingCard extends HTMLElement {
   constructor() {

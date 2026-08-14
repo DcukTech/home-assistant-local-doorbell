@@ -1,0 +1,117 @@
+# Example Home Assistant package for the local doorbell integration.
+#
+# Replace the entity ids and notify service with the ones in your HA install.
+# This uses only HA automations plus the local integration entities.
+# The integration provides the Doorbell call panel at /local-doorbell.
+#
+# Android creates notification-channel settings on first use. The documented
+# alarm_stream channel below uses the alarm audio stream, so the notification can
+# sound while the phone is locked or its normal ringer is silent. After sending
+# one test notification, open that category in the Home Assistant app's Android
+# notification settings and explicitly select the required ringtone, lock-screen
+# display, pop-ups and Do Not Disturb override where the device offers them.
+# Later payloads cannot change settings Android already stored for the channel.
+#
+# Keep dashboard routes free of query parameters. A cold Companion App launch
+# can render a custom Lovelace card as "Configuration error" when the launch URL
+# contains a query string. The notification already carries the captured image;
+# tapping it opens the normal live Doorbell card.
+
+automation:
+  - id: local_doorbell_ring_notification
+    alias: Local Doorbell Ring Notification
+    mode: restart
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.local_doorbell_recent_ring
+        to: "on"
+    action:
+      - service: camera.snapshot
+        target:
+          entity_id: camera.local_doorbell_camera
+        data:
+          filename: /config/www/local_doorbell_ring.jpg
+      - service: notify.mobile_app_your_phone
+        data:
+          title: Doorbell
+          message: Someone is at the door.
+          data:
+            tag: doorbell
+            image: /local/local_doorbell_ring.jpg
+            url: /local-doorbell
+            clickAction: /local-doorbell
+            channel: alarm_stream
+            importance: max
+            priority: high
+            ttl: 0
+            visibility: public
+            persistent: true
+            sticky: "true"
+            alert_once: false
+            vibrationPattern: "100, 1000, 100, 1000, 100"
+            timeout: 45
+            notification_icon: mdi:doorbell-video
+            push:
+              interruption-level: critical
+              sound:
+                name: default
+                critical: 1
+                volume: 1
+            actions:
+              - action: URI
+                title: View camera
+                uri: /local-doorbell
+              - action: LOCAL_DOORBELL_DISMISS
+                title: Dismiss
+      # Wake the display only after posting the native alert. Android will not
+      # bypass the device lock; tapping View camera completes authentication and
+      # opens the Doorbell panel as a normal foreground deep link.
+      - service: notify.mobile_app_your_phone
+        continue_on_error: true
+        data:
+          message: command_screen_on
+          data:
+            ttl: 0
+            priority: high
+
+  - id: local_doorbell_motion_notification
+    alias: Local Doorbell Motion Notification
+    mode: restart
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.local_doorbell_recent_motion
+        to: "on"
+    action:
+      - service: camera.snapshot
+        target:
+          entity_id: camera.local_doorbell_camera
+        data:
+          filename: /config/www/local_doorbell_motion.jpg
+      - service: notify.mobile_app_your_phone
+        data:
+          title: Doorbell motion
+          message: Motion detected at the door.
+          data:
+            tag: doorbell-motion
+            image: /local/local_doorbell_motion.jpg
+            url: /local-doorbell
+            clickAction: /local-doorbell
+            actions:
+              - action: URI
+                title: Open doorbell
+                uri: /local-doorbell
+
+  - id: local_doorbell_dismiss_ring_notification
+    alias: Local Doorbell Dismiss Ring Notification
+    mode: queued
+    trigger:
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: LOCAL_DOORBELL_DISMISS
+    action:
+      - service: notify.mobile_app_your_phone
+        data:
+          message: clear_notification
+          data:
+            tag: doorbell

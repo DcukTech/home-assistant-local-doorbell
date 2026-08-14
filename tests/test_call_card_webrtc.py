@@ -101,6 +101,21 @@ class CallCardWebRTCTest(unittest.TestCase):
         )
         self.assertIn("this._card.hass = hass", self.source)
 
+    def test_call_panel_wraps_and_configures_the_reusable_call_card(self) -> None:
+        self.assertIn(
+            "class LocalDoorbellCallPanel extends HTMLElement", self.source
+        )
+        self.assertIn(
+            'customElements.get("ha-panel-local-doorbell-call-card")',
+            self.source,
+        )
+        self.assertIn(
+            "<local-doorbell-call-card></local-doorbell-call-card>",
+            self.source,
+        )
+        self.assertIn('camera_entity: this._findEntity(', self.source)
+        self.assertIn('"camera.local_doorbell_camera"', self.source)
+
 
 if __name__ == "__main__":
     unittest.main()

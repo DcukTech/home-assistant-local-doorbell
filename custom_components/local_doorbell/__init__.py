@@ -255,6 +255,15 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     await _async_ensure_frontend_resource(hass)
     async_register_built_in_panel(
         hass,
+        "local-doorbell-call-card",
+        sidebar_title="Doorbell",
+        sidebar_icon="mdi:doorbell-video",
+        frontend_url_path="local-doorbell",
+        require_admin=False,
+        update=True,
+    )
+    async_register_built_in_panel(
+        hass,
         "local-doorbell-pairing-card",
         sidebar_title="Doorbell pairing",
         sidebar_icon="mdi:doorbell-video",

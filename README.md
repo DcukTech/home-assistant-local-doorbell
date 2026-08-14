@@ -13,18 +13,34 @@ telemetry, native video/audio, talkback and bounded recovery controls.
 4. Open the administrator-only **Doorbell pairing** sidebar panel, enter Wi-Fi
    details, generate the short-lived QR, and scan it from the doorbell's pairing
    mode.
-5. Create or rename the camera dashboard **Doorbell**, add only the **Local
-   Doorbell Call** card from the card picker, then perform one ring/PIR and call
-   test. Keep QR enrollment in the separate pairing panel.
+5. Open the integration-provided **Doorbell** sidebar panel and perform one
+   ring/PIR and call test. Keep QR enrollment in the separate administrator-only
+   **Doorbell pairing** panel.
 
-The integration registers its versioned dashboard module and dedicated pairing
-panel automatically. It creates or updates one integration-owned Lovelace
-module resource so desktop browsers and the Companion App load both surfaces
-consistently; older and redundant entries for that same module path are
+The integration registers its versioned frontend module and separate call and
+pairing panels automatically. The notification opens the built-in **Doorbell**
+panel instead of depending on a hand-built Lovelace dashboard. It also creates
+or updates one integration-owned Lovelace module resource so the reusable cards
+remain available; older and redundant entries for that same module path are
 normalized automatically. No manual resource entry is required.
 
 After the restart, fully reload each open HA frontend once: force-close and
 reopen the mobile app, or hard-refresh a browser tab.
+
+For a lock-screen phone alert, adapt
+`examples/local_doorbell_actionable_notifications.yaml`. The first test alert
+creates or uses Home Assistant's `alarm_stream` notification category, which
+routes the alert through Android's alarm audio stream. Set the required
+ringtone, lock-screen display, pop-ups and Do Not Disturb override on that exact
+category, then send a second test alert. Android will not let later YAML change
+sound settings already stored for a category.
+
+The example posts the audible notification before waking the display. Android
+does not let Home Assistant bypass the device lock; tap **View camera** and
+authenticate to open the integration-provided Doorbell panel as a normal
+foreground deep link. Keep the `/local-doorbell` link free of query parameters.
+Do not background cold-start it with `command_webview`, which can suppress sound
+and race frontend loading.
 
 The Wi-Fi password is used only to render the in-memory QR and is not stored.
 Normal runtime is local and does not require a development PC or cloud service.

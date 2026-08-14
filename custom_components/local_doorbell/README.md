@@ -1,7 +1,7 @@
 # Local Doorbell Home Assistant integration
 
 This directory is the source of the local-push M500 integration. The current
-release is `0.8.25`; installation and verified archive hashes are documented in
+release is `0.8.26`; installation and verified archive hashes are documented in
 `../../INSTALL.md`.
 
 ## Runtime contract
@@ -35,14 +35,15 @@ operation, do not use an RTSP probe for readiness, and never push an unreviewed
 or hash-unpinned OTA. Maintenance SSH must stay on a trusted LAN, use the
 device's owner key, and remain bounded to 180 seconds or less.
 
-## Dashboard cards
+## Panels and dashboard cards
 
 The integration registers its frontend assets under `/local_doorbell/` and
 persists one current, versioned Lovelace module resource so desktop browsers and
 the Companion App load the cards consistently. It upgrades an older entry and
-removes redundant entries only for its own module path. It also adds an
-administrator-only **Doorbell pairing** panel to the HA sidebar. Keep that QR
-workflow separate from the **Local Doorbell Call** dashboard card. Pairing is
+removes redundant entries only for its own module path. It adds separate
+**Doorbell** call and administrator-only **Doorbell pairing** panels to the HA
+sidebar. The call panel discovers the integration's camera and stream entities,
+so the primary workflow needs no hand-built Lovelace dashboard. Pairing is
 administrator-approved, short-lived and single-use; disarm unused claims.
 
 ## Development
